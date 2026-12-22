@@ -33,9 +33,9 @@ namespace JbMods.TimsExtensions
                 "How chests are kept sorted until a player picks something in Chest Settings.",
                 new AcceptableValueList<string>(Targets.DefaultSort.Choices)));
 
-            var fuelFires = Config.Bind("Chests", "Fuel fires from chests", true, AdminOnly(
-                "Pressing E on a fuel input (fires, torches, ovens, smelters, blast furnaces, shield generators) when you carry " +
-                "none of its fuel fills it from the base's chests, like TIMS's Shift+E. " +
+            var loadWithE = Config.Bind("Chests", "Load from chests with E", true, AdminOnly(
+                "Pressing E on a station input (fuel, ore, food, mead bases, ammo) when you carry nothing that fits adds one item " +
+                "from the base's chests, like E does from your inventory. Shift+E still fills it completely. " +
                 "Needs TIMS's Load From Chests to be on."));
 
             var harmony = new Harmony(MyPluginInfo.PLUGIN_GUID);
@@ -45,7 +45,7 @@ namespace JbMods.TimsExtensions
                 fixChestAccess.Value ? new ChestAccess(Logger, debugChests) : null,
                 new CategoryRestriction(restrictByDefault),
                 new DefaultSort(defaultSort),
-                new FuelFromChests(fuelFires),
+                new LoadWithE(loadWithE),
             };
 
             foreach (var feature in features)

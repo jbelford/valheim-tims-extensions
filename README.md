@@ -25,10 +25,12 @@ items only to chests whose categories accept them.
 Type. Whatever a player picks in Chest Settings, including Nothing, sticks for that chest. Tombstones, carts and
 ships are left alone.
 
-**Fuel from chests.** Pressing E on anything's fuel input when you carry none of its fuel fills it from your
-base's chests, just like TIMS's Shift+E. That covers fires, torches, braziers, ovens, smelters, blast furnaces
-and shield generators. Fuel you carry is still used first, and fires that can be switched off still switch off.
-What a station processes (ore, food, wood for a kiln) is not affected.
+**Load from chests with E.** Pressing E on a station when you carry nothing it can take adds one item from
+your base's chests, just like E adds one from your inventory: fuel for fires, torches, ovens, smelters and
+shield generators, ore for smelters, wood for kilns, food for cooking stations, mead bases for fermenters and
+ammo for turrets. Shift+E still fills it completely. Anything E would normally do first still happens: carried
+items are used, finished food is taken off, ready fermenters are tapped and lit fires that can be switched off
+switch off.
 
 ## Multiplayer
 
@@ -46,7 +48,7 @@ Found in `BepInEx/config/jbmods.timsextensions.cfg`.
 | Fixes | Chest access fixes | Retries unanswered chest requests sooner and clears stale "in use" flags. | On |
 | Chests | Refuse other items by default | Chests refuse items outside their categories when filled by hand or with Place stacks. Server-wide. | On |
 | Chests | Default keep sorted by | Nothing, Name, Type, Weight, Quantity or Value, for chests without their own choice. Server-wide. | Nothing |
-| Chests | Fuel fires from chests | E on a fuel input (fires, ovens, smelters, ...) uses fuel from your chests when you carry none. Needs TIMS's Load From Chests. Server-wide. | On |
+| Chests | Load from chests with E | E on a station adds one item from your chests when you carry nothing it takes. Needs TIMS's Load From Chests. Server-wide. | On |
 | Debug | Log hotbar moves | Logs when something other than TIMS moves a hotkey bar. | Off |
 | Debug | Log chest access | Logs chest request retries and cleared "in use" flags. | Off |
 

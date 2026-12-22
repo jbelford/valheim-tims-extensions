@@ -2,8 +2,10 @@
 
 ## 0.2.1
 
-- Fuel from chests now works on everything that takes fuel, not just fires: ovens, smelters, blast furnaces
-  and shield generators too. Pressing E on the fuel input when you carry none fills it from your chests.
+- Changed: E now loads every station from your chests when you carry nothing it takes, not just fires: ore,
+  oven and smelter fuel, kiln wood, food, mead bases and turret ammo. It adds one item, like E from your
+  inventory; Shift+E still fills it completely. The setting is now **Load from chests with E** (it replaces
+  **Fuel fires from chests**).
 
 ## 0.2.0
 

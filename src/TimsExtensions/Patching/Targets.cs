@@ -105,7 +105,7 @@ namespace JbMods.TimsExtensions.Patching
             };
         }
 
-        public static class Fuel
+        public static class LoadWithE
         {
             private const string StationLoader = Ns + "StationLoader";
 
@@ -125,11 +125,16 @@ namespace JbMods.TimsExtensions.Patching
             public static readonly PatchTarget LoadFromChests = new PatchTarget(Tims, Ns + "TimsPlugin", "LoadFromChests", TargetKind.Field);
             public static readonly PatchTarget WardsAllow = new PatchTarget(Tims, Ns + "Wards", "Allow", TargetKind.Method, "UnityEngine.Vector3");
 
+            public static readonly PatchTarget IsSheltered = new PatchTarget(Tims, StationLoader, "IsSheltered", TargetKind.Method, "Fermenter");
+            public static readonly PatchTarget HaveDoneItem = new PatchTarget("assembly_valheim", "CookingStation", "HaveDoneItem");
+            public static readonly PatchTarget IsFireLit = new PatchTarget("assembly_valheim", "CookingStation", "IsFireLit");
+
             public const string BaseChestType = Ns + "BaseChest";
 
             public static readonly IReadOnlyList<PatchTarget> All = new[]
             {
                 Interact, Fill, StationOf, FeedAt, Choose, FeedRoom, Loading, SentTo, SentWhen, ViewOf, LoadFromChests, WardsAllow,
+                IsSheltered, HaveDoneItem, IsFireLit,
             };
         }
 
@@ -139,7 +144,7 @@ namespace JbMods.TimsExtensions.Patching
             var seen = new HashSet<string>();
             var groups = new IEnumerable<PatchTarget>[]
             {
-                HotbarFollower.All, ChestAccess.All, Restriction.All, DefaultSort.All(), Fuel.All,
+                HotbarFollower.All, ChestAccess.All, Restriction.All, DefaultSort.All(), LoadWithE.All,
             };
             foreach (var group in groups)
             {
