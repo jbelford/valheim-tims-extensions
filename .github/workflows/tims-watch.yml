@@ -39,7 +39,8 @@ jobs:
           OUTCOME: ${{ steps.test.outcome }}
         run: |
           title="TIMS $LATEST released"
-          if gh issue list --state all --search "\"$title\" in:title" --json title -q '.[].title' | grep -qxF "$title"; then
+          existing="$(gh issue list --state all --search "\"$title\" in:title" --json title -q '.[].title')"
+          if grep -qxF "$title" <<< "$existing"; then
             echo "Issue already exists"
             exit 0
           fi

@@ -1,0 +1,42 @@
+name: Publish to Thunderstore
+
+# Uploads the zip attached to a GitHub release. Called by the release workflow, or run by hand to retry
+# publishing an existing release. Needs approval of the thunderstore environment.
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish, e.g. v0.1.0"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    # Holds the TCLI_AUTH_TOKEN secret (a jbmods team service account token).
+    environment: thunderstore
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag }}
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - name: Download the release zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: gh release download "$TAG" --pattern "jbmods-TIMS_Extensions-${TAG#v}.zip" --dir dist
+      - name: Publish
+        env:
+          TCLI_AUTH_TOKEN: ${{ secrets.TCLI_AUTH_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          dotnet tool restore
+          dotnet tcli publish --file "dist/jbmods-TIMS_Extensions-${TAG#v}.zip"

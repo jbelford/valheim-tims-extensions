@@ -61,21 +61,8 @@ jobs:
           gh release create "$GITHUB_REF_NAME" dist/*.zip --title "$GITHUB_REF_NAME" --notes-file notes.md
 
   thunderstore:
-    needs: [build, github-release]
-    runs-on: ubuntu-latest
-    # Requires approval and holds the TCLI_AUTH_TOKEN secret (a jbmods team service account token).
-    environment: thunderstore
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: package
-          path: dist
-      - name: Publish to Thunderstore
-        env:
-          TCLI_AUTH_TOKEN: ${{ secrets.TCLI_AUTH_TOKEN }}
-          VERSION: ${{ needs.build.outputs.version }}
-        run: |
-          dotnet tool restore
-          dotnet tcli publish --file "dist/jbmods-TIMS_Extensions-$VERSION.zip" --package-version "$VERSION"
+    needs: github-release
+    uses: ./.github/workflows/publish.yml
+    with:
+      tag: ${{ github.ref_name }}
+    secrets: inherit
