@@ -105,19 +105,37 @@ namespace JbMods.TimsExtensions.Patching
             };
         }
 
-        public static class FireFuel
+        public static class LoadWithE
         {
             private const string StationLoader = Ns + "StationLoader";
 
+            public static readonly PatchTarget Interact = new PatchTarget("assembly_valheim", "Player", "Interact", TargetKind.Method,
+                "UnityEngine.GameObject", "System.Boolean", "System.Boolean");
             public static readonly PatchTarget Fill = new PatchTarget(Tims, StationLoader, "Fill", TargetKind.Method,
                 "Player", "Interactable", "UnityEngine.Component", "ZNetView");
+            public static readonly PatchTarget StationOf = new PatchTarget(Tims, StationLoader, "StationOf", TargetKind.Method, "Interactable");
+            public static readonly PatchTarget FeedAt = new PatchTarget(Tims, StationLoader, "FeedAt", TargetKind.Method,
+                "Interactable", "UnityEngine.Component", Zdo);
+            public static readonly PatchTarget Choose = PatchTarget.OnlyMethod(Tims, StationLoader, "Choose");
+            public static readonly PatchTarget FeedRoom = new PatchTarget(Tims, StationLoader + "+Feed", "Room", TargetKind.Field);
             public static readonly PatchTarget Loading = new PatchTarget(Tims, StationLoader, "_loading", TargetKind.Field);
             public static readonly PatchTarget SentTo = new PatchTarget(Tims, StationLoader, "_sentTo", TargetKind.Field);
             public static readonly PatchTarget SentWhen = new PatchTarget(Tims, StationLoader, "_sentWhen", TargetKind.Field);
+            public static readonly PatchTarget ViewOf = new PatchTarget(Tims, Ns + "Stations", "ViewOf", TargetKind.Method, "UnityEngine.Component");
             public static readonly PatchTarget LoadFromChests = new PatchTarget(Tims, Ns + "TimsPlugin", "LoadFromChests", TargetKind.Field);
             public static readonly PatchTarget WardsAllow = new PatchTarget(Tims, Ns + "Wards", "Allow", TargetKind.Method, "UnityEngine.Vector3");
 
-            public static readonly IReadOnlyList<PatchTarget> All = new[] { Fill, Loading, SentTo, SentWhen, LoadFromChests, WardsAllow };
+            public static readonly PatchTarget IsSheltered = new PatchTarget(Tims, StationLoader, "IsSheltered", TargetKind.Method, "Fermenter");
+            public static readonly PatchTarget HaveDoneItem = new PatchTarget("assembly_valheim", "CookingStation", "HaveDoneItem");
+            public static readonly PatchTarget IsFireLit = new PatchTarget("assembly_valheim", "CookingStation", "IsFireLit");
+
+            public const string BaseChestType = Ns + "BaseChest";
+
+            public static readonly IReadOnlyList<PatchTarget> All = new[]
+            {
+                Interact, Fill, StationOf, FeedAt, Choose, FeedRoom, Loading, SentTo, SentWhen, ViewOf, LoadFromChests, WardsAllow,
+                IsSheltered, HaveDoneItem, IsFireLit,
+            };
         }
 
         /// <summary>Every target once, even when several features share it.</summary>
@@ -126,7 +144,7 @@ namespace JbMods.TimsExtensions.Patching
             var seen = new HashSet<string>();
             var groups = new IEnumerable<PatchTarget>[]
             {
-                HotbarFollower.All, ChestAccess.All, Restriction.All, DefaultSort.All(), FireFuel.All,
+                HotbarFollower.All, ChestAccess.All, Restriction.All, DefaultSort.All(), LoadWithE.All,
             };
             foreach (var group in groups)
             {

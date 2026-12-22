@@ -33,9 +33,15 @@ public class BindingTests
             return;
         }
 
-        var expected = target.Parameters.Select(p => p.Replace('+', '/')).ToArray();
         var overloads = type.Methods.Where(m => m.Name == target.Member).ToList();
         Assert.True(overloads.Count > 0, $"Method {target.Member} not found on {target.Type}");
+        if (target.Parameters == null)
+        {
+            Assert.True(overloads.Count == 1, $"{target.Type}.{target.Member} has {overloads.Count} overloads; give its parameters");
+            return;
+        }
+
+        var expected = target.Parameters.Select(p => p.Replace('+', '/')).ToArray();
         Assert.Contains(overloads, m => m.Parameters.Select(p => p.ParameterType.FullName).SequenceEqual(expected));
     }
 

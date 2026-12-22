@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1
+
+- Changed: E now loads every station from your chests when you carry nothing it takes, not just fires: ore,
+  oven and smelter fuel, kiln wood, food, mead bases and turret ammo. It adds one item, like E from your
+  inventory; Shift+E still fills it completely. The setting is now **Load from chests with E** (it replaces
+  **Fuel fires from chests**).
+
 ## 0.2.0
 
 - Fixed: false "A chest with the materials is in use" messages. Unanswered chest requests are retried after

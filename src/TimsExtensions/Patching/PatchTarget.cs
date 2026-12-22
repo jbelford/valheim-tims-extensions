@@ -31,12 +31,18 @@ namespace JbMods.TimsExtensions.Patching
 
         public TargetKind Kind { get; }
 
-        /// <summary>Full parameter type names for methods; empty means no parameters.</summary>
+        /// <summary>
+        /// Full parameter type names for methods; empty means no parameters, null means "the only method with
+        /// this name" (for signatures that can't be written as type names, e.g. generics of private types).
+        /// </summary>
         public string[] Parameters { get; }
+
+        public static PatchTarget OnlyMethod(string assembly, string type, string member) =>
+            new PatchTarget(assembly, type, member, TargetKind.Method, null);
 
         public override string ToString() =>
             Kind == TargetKind.Method
-                ? $"{Assembly}:{Type}.{Member}({string.Join(", ", Parameters)})"
+                ? $"{Assembly}:{Type}.{Member}({(Parameters == null ? "..." : string.Join(", ", Parameters))})"
                 : $"{Assembly}:{Type}.{Member}";
     }
 }
