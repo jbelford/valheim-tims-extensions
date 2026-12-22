@@ -7,12 +7,12 @@ namespace JbMods.TimsExtensions.Patching
 {
     internal static class Resolver
     {
-        public static Type Type(PatchTarget target)
-        {
-            var assembly = AppDomain.CurrentDomain.GetAssemblies()
-                .FirstOrDefault(a => a.GetName().Name == target.Assembly);
-            return assembly?.GetType(target.Type, throwOnError: false);
-        }
+        public static Type Type(PatchTarget target) => Type(target.Assembly, target.Type);
+
+        public static Type Type(string assembly, string type) =>
+            AppDomain.CurrentDomain.GetAssemblies()
+                .FirstOrDefault(a => a.GetName().Name == assembly)
+                ?.GetType(type, throwOnError: false);
 
         public static MemberInfo Member(PatchTarget target)
         {
