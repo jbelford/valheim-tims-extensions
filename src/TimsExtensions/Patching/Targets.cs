@@ -7,8 +7,18 @@ namespace JbMods.TimsExtensions.Patching
     {
         public const string Tims = "TIMS";
 
-        private const string Tray = "DwarfHavenGames.TIMS.Tray";
+        private const string Ns = "DwarfHavenGames.TIMS.";
+        private const string Tray = Ns + "Tray";
         private const string Follower = Tray + "+Follower";
+        private const string ChestRules = Ns + "ChestRules";
+        private const string StackAll = ChestRules + "+Inventory_StackAll";
+        private const string ChestSettings = Ns + "ChestSettings";
+        private const string AutoSort = Ns + "AutoSort";
+        private const string SortBy = Ns + "SortBy";
+
+        private const string Container = "Container";
+        private const string Inventory = "Inventory";
+        private const string Zdo = "ZDO";
 
         public static class HotbarFollower
         {
@@ -21,9 +31,66 @@ namespace JbMods.TimsExtensions.Patching
             public static readonly IReadOnlyList<PatchTarget> All = new[] { LateUpdate, Unmoved, Placed, PlayerPanel, Moved };
         }
 
+        /// <summary>TIMS internals shared by the chest features.</summary>
+        public static class Chests
+        {
+            public static readonly PatchTarget Save = new PatchTarget(Tims, ChestRules, "Save", TargetKind.Method, Container);
+            public static readonly PatchTarget ChestOf = new PatchTarget(Tims, ChestRules, "ChestOf", TargetKind.Method, Inventory);
+            public static readonly PatchTarget CheckBox = new PatchTarget(Tims, Ns + "Ui", "CheckBox", TargetKind.Method,
+                "UnityEngine.Transform", "System.String", "UnityEngine.Vector2", "System.Single", "System.Single", "System.Action");
+            public static readonly PatchTarget SettingsCreate = new PatchTarget(Tims, ChestSettings, "Create", TargetKind.Method,
+                "UnityEngine.Transform", "System.Single", "System.Single", "System.Single");
+            public static readonly PatchTarget SettingsOpen = new PatchTarget(Tims, ChestSettings, "Open", TargetKind.Method, Container, Zdo);
+            public static readonly PatchTarget SettingsUses = new PatchTarget(Tims, ChestSettings, "_uses", TargetKind.Field);
+        }
+
+        public static class Restriction
+        {
+            public static readonly PatchTarget Accepts = new PatchTarget(Tims, ChestRules, "Accepts", TargetKind.Method, Container, "ItemDrop+ItemData");
+            public static readonly PatchTarget StackAllPrefix = new PatchTarget(Tims, StackAll, "Prefix", TargetKind.Method, Inventory);
+            public static readonly PatchTarget StackAllInto = new PatchTarget(Tims, StackAll, "Into", TargetKind.Field);
+
+            public static readonly IReadOnlyList<PatchTarget> All = new[]
+            {
+                Accepts, StackAllPrefix, StackAllInto,
+                Chests.Save, Chests.ChestOf, Chests.CheckBox, Chests.SettingsCreate, Chests.SettingsOpen, Chests.SettingsUses,
+            };
+        }
+
+        public static class DefaultSort
+        {
+            public const string SortByType = SortBy;
+
+            /// <summary>Names offered in the config; each must exist in TIMS's SortBy enum.</summary>
+            public static readonly string[] Choices = { "Nothing", "Name", "Type", "Weight", "Quantity", "Value" };
+
+            public static readonly PatchTarget Get = new PatchTarget(Tims, AutoSort, "Get", TargetKind.Method, Zdo);
+            public static readonly PatchTarget Set = new PatchTarget(Tims, AutoSort, "Set", TargetKind.Method, Container, Zdo, SortBy, "System.Boolean");
+
+            public static IEnumerable<PatchTarget> All()
+            {
+                yield return Get;
+                yield return Set;
+                foreach (var choice in Choices)
+                {
+                    yield return new PatchTarget(Tims, SortBy, choice, TargetKind.Field);
+                }
+            }
+        }
+
         public static IEnumerable<PatchTarget> All()
         {
             foreach (var target in HotbarFollower.All)
+            {
+                yield return target;
+            }
+
+            foreach (var target in Restriction.All)
+            {
+                yield return target;
+            }
+
+            foreach (var target in DefaultSort.All())
             {
                 yield return target;
             }

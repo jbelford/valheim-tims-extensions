@@ -11,10 +11,19 @@ alongside TIMS.
 such as the [ExtraSlots](https://thunderstore.io/c/valheim/p/shudnal/ExtraSlots/) quick slots, off the
 bottom of the screen until you turn them off and on again. This keeps them in place.
 
+**Optional category restriction.** Once you tick categories for a chest, TIMS refuses anything else you try to
+put in it by hand or with Place stacks. A server setting decides whether chests do that by default, and each
+chest gets a **Refuse other items** box in Chest Settings to override it. Quick Sort and Auto Pickup still send
+items only to chests whose categories accept them.
+
+**Default chest sort.** Chests nobody has chosen a "Keep sorted by" for use a server-wide default, for example
+Type. Whatever a player picks in Chest Settings, including Nothing, sticks for that chest.
+
 ## Multiplayer
 
-Only players who want the fixes need it; the server does not. If both the server and a player have it, their
-major and minor versions must match.
+Only players who want the changes need it; the server does not. Install it on the server too if you want the
+**Chests** settings to apply to everyone: the server's values are then sent to every player, and only admins
+can change them. If both the server and a player have it, their major and minor versions must match.
 
 ## Settings
 
@@ -23,6 +32,8 @@ Found in `BepInEx/config/jbmods.timsextensions.cfg`.
 | Section | Setting | What it does | Default |
 | --- | --- | --- | --- |
 | Fixes | Hotbar position fix | Keeps hotkey bars on screen when a chest is opened. | On |
+| Chests | Refuse other items by default | Chests refuse items outside their categories when filled by hand or with Place stacks. Server-wide. | On |
+| Chests | Default keep sorted by | Nothing, Name, Type, Weight, Quantity or Value, for chests without their own choice. Server-wide. | Nothing |
 | Debug | Log hotbar moves | Logs when something other than TIMS moves a hotkey bar. | Off |
 
 ## Compatibility
