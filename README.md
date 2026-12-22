@@ -21,8 +21,9 @@ put in it by hand or with Place stacks. A server setting decides whether chests 
 chest gets a **Refuse other items** box in Chest Settings to override it. Quick Sort and Auto Pickup still send
 items only to chests whose categories accept them.
 
-**Default chest sort.** Chests nobody has chosen a "Keep sorted by" for use a server-wide default, for example
-Type. Whatever a player picks in Chest Settings, including Nothing, sticks for that chest.
+**Default chest sort.** Player-built chests nobody has chosen a "Keep sorted by" for use a server-wide default, for example
+Type. Whatever a player picks in Chest Settings, including Nothing, sticks for that chest. Tombstones, carts and
+ships are left alone.
 
 **Fuel fires from chests.** Pressing E on a fire, torch or brazier when you carry no fuel fills it from your
 base's chests, just like TIMS's Shift+E. Fuel you carry is still used first, and fires that can be switched

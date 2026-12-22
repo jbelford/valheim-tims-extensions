@@ -32,6 +32,9 @@ namespace JbMods.TimsExtensions.Features
         private static Func<Container, ZDO> _save;
         private static AccessTools.FieldRef<Container, bool> _inUse;
 
+        /// <summary>Replies still owed for requests we dropped, and when to stop expecting them.</summary>
+        private static readonly Dictionary<Container, (int Count, float Until)> Dropped = new Dictionary<Container, (int, float)>();
+
         public ChestAccess(ManualLogSource log, ConfigEntry<bool> debug)
         {
             _log = log;
@@ -52,6 +55,8 @@ namespace JbMods.TimsExtensions.Features
 
             harmony.Patch(Resolver.Method(A.Ask), prefix: new HarmonyMethod(typeof(ChestAccess), nameof(AskPrefix)));
             harmony.Patch(Resolver.Method(A.CheckForChanges), postfix: new HarmonyMethod(typeof(ChestAccess), nameof(CheckForChangesPostfix)));
+            harmony.Patch(Resolver.Method(A.StackResponse),
+                prefix: new HarmonyMethod(typeof(ChestAccess), nameof(StackResponsePrefix)) { priority = Priority.First });
         }
 
         // TIMS's Ask(Container chest) is static, so the chest is argument 0.
@@ -62,8 +67,9 @@ namespace JbMods.TimsExtensions.Features
                 return;
             }
 
-            // Only drop the old request when TIMS will immediately send a new one; otherwise a late "granted"
-            // reply would reach vanilla's handler, which stacks the whole inventory into the chest.
+            // Only drop the old request when TIMS will immediately send a new one. The dropped request may
+            // still be answered; StackResponsePrefix makes sure that reply never reaches vanilla's handler,
+            // which would stack the whole inventory into the chest.
             var zdo = _save(__0);
             var request = _asked[__0];
             var waited = Time.time - (float)_when.GetValue(request);
@@ -73,7 +79,42 @@ namespace JbMods.TimsExtensions.Features
             }
 
             _asked.Remove(__0);
+            Dropped.TryGetValue(__0, out var owed);
+            Dropped[__0] = (owed.Count + 1, Time.time + 30f);
             Log($"No answer from the owner of {__0.name} after {waited:0.0}s; asking again");
+        }
+
+        // Runs before TIMS's own prefix. A reply TIMS is still waiting for is left to TIMS; any other reply
+        // to a request we dropped is swallowed.
+        private static bool StackResponsePrefix(Container __instance)
+        {
+            if (!Dropped.TryGetValue(__instance, out var owed))
+            {
+                return true;
+            }
+
+            if (Time.time > owed.Until)
+            {
+                Dropped.Remove(__instance);
+                return true;
+            }
+
+            if (_asked.Contains(__instance) && _granted.GetValue(_asked[__instance]) == null)
+            {
+                return true;
+            }
+
+            if (owed.Count <= 1)
+            {
+                Dropped.Remove(__instance);
+            }
+            else
+            {
+                Dropped[__instance] = (owed.Count - 1, owed.Until);
+            }
+
+            Log($"Ignored a late answer from the owner of {__instance.name}");
+            return false;
         }
 
         private static void CheckForChangesPostfix(Container __instance)

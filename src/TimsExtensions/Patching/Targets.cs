@@ -42,6 +42,8 @@ namespace JbMods.TimsExtensions.Patching
                 "UnityEngine.Transform", "System.Single", "System.Single", "System.Single");
             public static readonly PatchTarget SettingsOpen = new PatchTarget(Tims, ChestSettings, "Open", TargetKind.Method, Container, Zdo);
             public static readonly PatchTarget SettingsUses = new PatchTarget(Tims, ChestSettings, "_uses", TargetKind.Field);
+            public static readonly PatchTarget CopySettings = new PatchTarget(Tims, Ns + "PackingList", "CopySettings", TargetKind.Method, Container, Container);
+            public static readonly PatchTarget Travels = new PatchTarget(Tims, Ns + "BaseChests", "Travels", TargetKind.Method, Container);
         }
 
         public static class Restriction
@@ -54,6 +56,7 @@ namespace JbMods.TimsExtensions.Patching
             {
                 Accepts, StackAllPrefix, StackAllInto,
                 Chests.Save, Chests.ChestOf, Chests.CheckBox, Chests.SettingsCreate, Chests.SettingsOpen, Chests.SettingsUses,
+                Chests.CopySettings,
             };
         }
 
@@ -66,11 +69,15 @@ namespace JbMods.TimsExtensions.Patching
 
             public static readonly PatchTarget Get = new PatchTarget(Tims, AutoSort, "Get", TargetKind.Method, Zdo);
             public static readonly PatchTarget Set = new PatchTarget(Tims, AutoSort, "Set", TargetKind.Method, Container, Zdo, SortBy, "System.Boolean");
+            public static readonly PatchTarget ByKey = new PatchTarget(Tims, AutoSort, "ByKey", TargetKind.Field);
 
             public static IEnumerable<PatchTarget> All()
             {
                 yield return Get;
                 yield return Set;
+                yield return ByKey;
+                yield return Chests.CopySettings;
+                yield return Chests.Travels;
                 foreach (var choice in Choices)
                 {
                     yield return new PatchTarget(Tims, SortBy, choice, TargetKind.Field);
@@ -89,10 +96,12 @@ namespace JbMods.TimsExtensions.Patching
             public static readonly PatchTarget RequestGranted = new PatchTarget(Tims, BaseChests + "+Request", "Granted", TargetKind.Field);
             public static readonly PatchTarget CheckForChanges = new PatchTarget(Valheim, Container, "CheckForChanges");
             public static readonly PatchTarget InUse = new PatchTarget(Valheim, Container, "m_inUse", TargetKind.Field);
+            public static readonly PatchTarget StackResponse = new PatchTarget(Valheim, Container, "RPC_StackResponse", TargetKind.Method,
+                "System.Int64", "System.Boolean");
 
             public static readonly IReadOnlyList<PatchTarget> All = new[]
             {
-                Ask, Asked, RequestWhen, RequestGranted, CheckForChanges, InUse, Chests.Save,
+                Ask, Asked, RequestWhen, RequestGranted, CheckForChanges, InUse, StackResponse, Chests.Save,
             };
         }
 
@@ -103,10 +112,12 @@ namespace JbMods.TimsExtensions.Patching
             public static readonly PatchTarget Fill = new PatchTarget(Tims, StationLoader, "Fill", TargetKind.Method,
                 "Player", "Interactable", "UnityEngine.Component", "ZNetView");
             public static readonly PatchTarget Loading = new PatchTarget(Tims, StationLoader, "_loading", TargetKind.Field);
+            public static readonly PatchTarget SentTo = new PatchTarget(Tims, StationLoader, "_sentTo", TargetKind.Field);
+            public static readonly PatchTarget SentWhen = new PatchTarget(Tims, StationLoader, "_sentWhen", TargetKind.Field);
             public static readonly PatchTarget LoadFromChests = new PatchTarget(Tims, Ns + "TimsPlugin", "LoadFromChests", TargetKind.Field);
             public static readonly PatchTarget WardsAllow = new PatchTarget(Tims, Ns + "Wards", "Allow", TargetKind.Method, "UnityEngine.Vector3");
 
-            public static readonly IReadOnlyList<PatchTarget> All = new[] { Fill, Loading, LoadFromChests, WardsAllow };
+            public static readonly IReadOnlyList<PatchTarget> All = new[] { Fill, Loading, SentTo, SentWhen, LoadFromChests, WardsAllow };
         }
 
         /// <summary>Every target once, even when several features share it.</summary>

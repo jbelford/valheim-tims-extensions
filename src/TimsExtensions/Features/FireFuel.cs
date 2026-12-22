@@ -19,6 +19,8 @@ namespace JbMods.TimsExtensions.Features
         private static ConfigEntry<bool> _enabled;
         private static Func<Player, Interactable, Component, ZNetView, IEnumerator> _fill;
         private static AccessTools.FieldRef<Player> _loading;
+        private static AccessTools.FieldRef<Interactable> _sentTo;
+        private static AccessTools.FieldRef<float> _sentWhen;
         private static AccessTools.FieldRef<ConfigEntry<bool>> _loadFromChests;
         private static Func<Vector3, bool> _wardsAllow;
 
@@ -35,6 +37,8 @@ namespace JbMods.TimsExtensions.Features
         {
             _fill = AccessTools.MethodDelegate<Func<Player, Interactable, Component, ZNetView, IEnumerator>>(Resolver.Method(F.Fill));
             _loading = AccessTools.StaticFieldRefAccess<Player>(Resolver.Field(F.Loading));
+            _sentTo = AccessTools.StaticFieldRefAccess<Interactable>(Resolver.Field(F.SentTo));
+            _sentWhen = AccessTools.StaticFieldRefAccess<float>(Resolver.Field(F.SentWhen));
             _loadFromChests = AccessTools.StaticFieldRefAccess<ConfigEntry<bool>>(Resolver.Field(F.LoadFromChests));
             _wardsAllow = AccessTools.MethodDelegate<Func<Vector3, bool>>(Resolver.Method(F.WardsAllow));
             harmony.Patch(
@@ -51,6 +55,12 @@ namespace JbMods.TimsExtensions.Features
 
             var view = __instance.GetComponent<ZNetView>();
             if (view == null || !view.IsValid() || !__instance.m_canRefill || __instance.m_infiniteFuel || _loading() == player)
+            {
+                return true;
+            }
+
+            // TIMS's own guard: just after filling a fire someone else owns, our copy of its fuel is stale.
+            if (ReferenceEquals(_sentTo(), __instance) && Time.time - _sentWhen() < 2f)
             {
                 return true;
             }

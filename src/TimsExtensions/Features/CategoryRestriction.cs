@@ -51,6 +51,7 @@ namespace JbMods.TimsExtensions.Features
             harmony.Patch(Resolver.Method(R.StackAllPrefix), postfix: Hook(nameof(StackAllPostfix)));
             harmony.Patch(Resolver.Method(C.SettingsCreate), postfix: Hook(nameof(SettingsCreatePostfix)));
             harmony.Patch(Resolver.Method(C.SettingsOpen), postfix: Hook(nameof(SettingsOpenPostfix)));
+            harmony.Patch(Resolver.Method(C.CopySettings), postfix: Hook(nameof(CopySettingsPostfix)));
         }
 
         private static HarmonyMethod Hook(string name) => new HarmonyMethod(typeof(CategoryRestriction), name);
@@ -86,6 +87,17 @@ namespace JbMods.TimsExtensions.Features
         {
             _shown = __1;
             Show();
+        }
+
+        // Packing List moves a chest's settings; carry ours along.
+        private static void CopySettingsPostfix(Container __0, Container __1)
+        {
+            var from = _save(__0);
+            var into = _save(__1);
+            if (from != null && into != null)
+            {
+                into.Set(Key, from.GetInt(Key, ChestSetting.FollowDefault));
+            }
         }
 
         private static void Toggle()
