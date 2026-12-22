@@ -11,6 +11,11 @@ alongside TIMS.
 such as the [ExtraSlots](https://thunderstore.io/c/valheim/p/shudnal/ExtraSlots/) quick slots, off the
 bottom of the screen until you turn them off and on again. This keeps them in place.
 
+**Fewer false "chest is in use" messages.** Building, crafting or loading from chests sometimes said "A chest
+with the materials is in use" when nobody was using it. Two causes are fixed: a request to use a chest that
+went unanswered blocked that chest for 30 seconds (now it is retried after 2), and a chest whose user left the
+game with it open stayed marked "in use" until its contents changed.
+
 **Optional category restriction.** Once you tick categories for a chest, TIMS refuses anything else you try to
 put in it by hand or with Place stacks. A server setting decides whether chests do that by default, and each
 chest gets a **Refuse other items** box in Chest Settings to override it. Quick Sort and Auto Pickup still send
@@ -36,10 +41,12 @@ Found in `BepInEx/config/jbmods.timsextensions.cfg`.
 | Section | Setting | What it does | Default |
 | --- | --- | --- | --- |
 | Fixes | Hotbar position fix | Keeps hotkey bars on screen when a chest is opened. | On |
+| Fixes | Chest access fixes | Retries unanswered chest requests sooner and clears stale "in use" flags. | On |
 | Chests | Refuse other items by default | Chests refuse items outside their categories when filled by hand or with Place stacks. Server-wide. | On |
 | Chests | Default keep sorted by | Nothing, Name, Type, Weight, Quantity or Value, for chests without their own choice. Server-wide. | Nothing |
 | Chests | Fuel fires from chests | E on a fire uses fuel from your chests when you carry none. Needs TIMS's Load From Chests. Server-wide. | On |
 | Debug | Log hotbar moves | Logs when something other than TIMS moves a hotkey bar. | Off |
+| Debug | Log chest access | Logs chest request retries and cleared "in use" flags. | Off |
 
 ## Compatibility
 

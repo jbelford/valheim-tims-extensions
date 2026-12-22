@@ -19,6 +19,11 @@ namespace JbMods.TimsExtensions
         {
             var debug = Config.Bind("Debug", "Log hotbar moves", false,
                 "Log when a hotkey bar is moved by something other than TIMS (helps diagnose hotbar position bugs).");
+            var debugChests = Config.Bind("Debug", "Log chest access", false,
+                "Log when a chest access request is retried or a stale 'in use' flag is cleared (helps diagnose 'chest is in use' messages).");
+            var fixChestAccess = Config.Bind("Fixes", "Chest access fixes", true,
+                "Retry unanswered chest access requests after 2s instead of 30s, and clear 'in use' flags left by players who left with a chest open. " +
+                "Fixes false 'A chest with the materials is in use' messages.");
             var fixHotbars = Config.Bind("Fixes", "Hotbar position fix", true,
                 "Stop TIMS from pushing hotkey bars, such as the ExtraSlots quick slots, off the screen when a chest is opened.");
             var restrictByDefault = Config.Bind("Chests", "Refuse other items by default", true, AdminOnly(
@@ -36,6 +41,7 @@ namespace JbMods.TimsExtensions
             Feature[] features =
             {
                 fixHotbars.Value ? new HotbarFollowerFix(Logger, debug) : null,
+                fixChestAccess.Value ? new ChestAccess(Logger, debugChests) : null,
                 new CategoryRestriction(restrictByDefault),
                 new DefaultSort(defaultSort),
                 new FireFuel(fuelFires),

@@ -78,6 +78,24 @@ namespace JbMods.TimsExtensions.Patching
             }
         }
 
+        public static class ChestAccess
+        {
+            private const string BaseChests = Ns + "BaseChests";
+            private const string Valheim = "assembly_valheim";
+
+            public static readonly PatchTarget Ask = new PatchTarget(Tims, BaseChests, "Ask", TargetKind.Method, Container);
+            public static readonly PatchTarget Asked = new PatchTarget(Tims, BaseChests, "Asked", TargetKind.Field);
+            public static readonly PatchTarget RequestWhen = new PatchTarget(Tims, BaseChests + "+Request", "When", TargetKind.Field);
+            public static readonly PatchTarget RequestGranted = new PatchTarget(Tims, BaseChests + "+Request", "Granted", TargetKind.Field);
+            public static readonly PatchTarget CheckForChanges = new PatchTarget(Valheim, Container, "CheckForChanges");
+            public static readonly PatchTarget InUse = new PatchTarget(Valheim, Container, "m_inUse", TargetKind.Field);
+
+            public static readonly IReadOnlyList<PatchTarget> All = new[]
+            {
+                Ask, Asked, RequestWhen, RequestGranted, CheckForChanges, InUse, Chests.Save,
+            };
+        }
+
         public static class FireFuel
         {
             private const string StationLoader = Ns + "StationLoader";
@@ -91,26 +109,23 @@ namespace JbMods.TimsExtensions.Patching
             public static readonly IReadOnlyList<PatchTarget> All = new[] { Fill, Loading, LoadFromChests, WardsAllow };
         }
 
+        /// <summary>Every target once, even when several features share it.</summary>
         public static IEnumerable<PatchTarget> All()
         {
-            foreach (var target in FireFuel.All)
+            var seen = new HashSet<string>();
+            var groups = new IEnumerable<PatchTarget>[]
             {
-                yield return target;
-            }
-
-            foreach (var target in HotbarFollower.All)
+                HotbarFollower.All, ChestAccess.All, Restriction.All, DefaultSort.All(), FireFuel.All,
+            };
+            foreach (var group in groups)
             {
-                yield return target;
-            }
-
-            foreach (var target in Restriction.All)
-            {
-                yield return target;
-            }
-
-            foreach (var target in DefaultSort.All())
-            {
-                yield return target;
+                foreach (var target in group)
+                {
+                    if (seen.Add(target.ToString()))
+                    {
+                        yield return target;
+                    }
+                }
             }
         }
     }
