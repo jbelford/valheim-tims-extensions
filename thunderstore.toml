@@ -6,7 +6,7 @@ namespace = "jbmods"
 name = "TIMS_Extensions"
 # Set from the release tag by tools/package.sh; keep in step with <Version> in Directory.Build.props.
 versionNumber = "0.1.0"
-description = "Unofficial fixes and extras for TIMS: keeps ExtraSlots quick slots on screen, optional category restriction and a default chest sort."
+description = "Unofficial fixes and extras for TIMS: ExtraSlots hotbar fix, optional category restriction, default chest sort and fuelling fires from chests."
 websiteUrl = "https://github.com/jbelford/valheim-tims-extensions"
 containsNsfwContent = false
 

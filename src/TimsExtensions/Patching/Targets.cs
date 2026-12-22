@@ -78,8 +78,26 @@ namespace JbMods.TimsExtensions.Patching
             }
         }
 
+        public static class FireFuel
+        {
+            private const string StationLoader = Ns + "StationLoader";
+
+            public static readonly PatchTarget Fill = new PatchTarget(Tims, StationLoader, "Fill", TargetKind.Method,
+                "Player", "Interactable", "UnityEngine.Component", "ZNetView");
+            public static readonly PatchTarget Loading = new PatchTarget(Tims, StationLoader, "_loading", TargetKind.Field);
+            public static readonly PatchTarget LoadFromChests = new PatchTarget(Tims, Ns + "TimsPlugin", "LoadFromChests", TargetKind.Field);
+            public static readonly PatchTarget WardsAllow = new PatchTarget(Tims, Ns + "Wards", "Allow", TargetKind.Method, "UnityEngine.Vector3");
+
+            public static readonly IReadOnlyList<PatchTarget> All = new[] { Fill, Loading, LoadFromChests, WardsAllow };
+        }
+
         public static IEnumerable<PatchTarget> All()
         {
+            foreach (var target in FireFuel.All)
+            {
+                yield return target;
+            }
+
             foreach (var target in HotbarFollower.All)
             {
                 yield return target;

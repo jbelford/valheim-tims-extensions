@@ -28,12 +28,17 @@ namespace JbMods.TimsExtensions
                 "How chests are kept sorted until a player picks something in Chest Settings.",
                 new AcceptableValueList<string>(Targets.DefaultSort.Choices)));
 
+            var fuelFires = Config.Bind("Chests", "Fuel fires from chests", true, AdminOnly(
+                "Pressing E on a fire when you carry no fuel fills it from the base's chests, like TIMS's Shift+E. " +
+                "Needs TIMS's Load From Chests to be on."));
+
             var harmony = new Harmony(MyPluginInfo.PLUGIN_GUID);
             Feature[] features =
             {
                 fixHotbars.Value ? new HotbarFollowerFix(Logger, debug) : null,
                 new CategoryRestriction(restrictByDefault),
                 new DefaultSort(defaultSort),
+                new FireFuel(fuelFires),
             };
 
             foreach (var feature in features)
