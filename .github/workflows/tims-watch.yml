@@ -1,0 +1,51 @@
+name: TIMS watch
+
+on:
+  schedule:
+    - cron: "41 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - id: latest
+        name: Find the latest TIMS release
+        run: |
+          source tims.env
+          latest="$(curl -fsS https://thunderstore.io/api/experimental/package/Dwarf_Haven_Games/Total_Inventory_Management_System/ | jq -r .latest.version_number)"
+          echo "pinned=$TIMS_VERSION" >> "$GITHUB_OUTPUT"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+      - name: Test against the latest TIMS
+        id: test
+        if: steps.latest.outputs.latest != steps.latest.outputs.pinned
+        continue-on-error: true
+        run: |
+          tools/fetch-valheim.sh
+          tools/fetch-tims.sh "${{ steps.latest.outputs.latest }}"
+          dotnet test -c Release
+      - name: Open an issue
+        if: steps.latest.outputs.latest != steps.latest.outputs.pinned
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LATEST: ${{ steps.latest.outputs.latest }}
+          PINNED: ${{ steps.latest.outputs.pinned }}
+          OUTCOME: ${{ steps.test.outcome }}
+        run: |
+          title="TIMS $LATEST released"
+          if gh issue list --state all --search "\"$title\" in:title" --json title -q '.[].title' | grep -qxF "$title"; then
+            echo "Issue already exists"
+            exit 0
+          fi
+          if [[ "$OUTCOME" == "success" ]]; then
+            result="All tests, including the checks that every TIMS member we patch still exists, pass against $LATEST."
+          else
+            result="**Tests fail against $LATEST.** Some features will turn themselves off for players on $LATEST. See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
+          fi
+          gh issue create --title "$title" --body "$(printf 'We are pinned to TIMS %s.\n\n%s\n\nTo move to it: update `tims.env` (version and TIMS.dll sha256) and the TIMS dependency in `thunderstore.toml`, then test in game.' "$PINNED" "$result")"

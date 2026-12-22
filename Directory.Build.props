@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RepoRoot>$(MSBuildThisFileDirectory)</RepoRoot>
+    <ValheimManaged Condition="'$(ValheimManaged)' == ''">$(RepoRoot).deps/valheim/Managed</ValheimManaged>
+    <TimsDir Condition="'$(TimsDir)' == ''">$(RepoRoot).deps/tims</TimsDir>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,9 @@
+bin/
+obj/
+.deps/
+dist/
+build/
+*.user
+.vs/
+.idea/
+TestResults/

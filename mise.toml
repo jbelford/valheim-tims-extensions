@@ -1,0 +1,24 @@
+[tools]
+dotnet = "10.0.401"
+
+[tasks."deps"]
+description = "Fetch Valheim server assemblies and the pinned TIMS release into .deps/"
+run = ["tools/fetch-valheim.sh", "tools/fetch-tims.sh"]
+
+[tasks.build]
+description = "Build the plugin (Release)"
+run = "dotnet build -c Release"
+
+[tasks.test]
+description = "Run unit and binding tests"
+run = "dotnet test -c Release"
+
+[tasks.package]
+description = "Build the Thunderstore package zip into dist/"
+depends = ["build"]
+run = "tools/package.sh"
+
+[tasks.smoke]
+description = "Boot a local dedicated server with the plugin and check it loads (downloads ~2 GB once)"
+depends = ["build"]
+run = "tools/smoke-server.sh"

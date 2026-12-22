@@ -1,0 +1,36 @@
+[config]
+schemaVersion = "0.0.1"
+
+[package]
+namespace = "jbmods"
+name = "TIMS_Extensions"
+# Set from the release tag by tools/package.sh; keep in step with <Version> in Directory.Build.props.
+versionNumber = "0.1.0"
+description = "Unofficial fixes and extras for Total Inventory Management System (TIMS). Keeps ExtraSlots quick slots on screen when chests open."
+websiteUrl = "https://github.com/jbelford/valheim-tims-extensions"
+containsNsfwContent = false
+
+[package.dependencies]
+denikson-BepInExPack_Valheim = "5.4.2360"
+ValheimModding-Jotunn = "2.30.3"
+Dwarf_Haven_Games-Total_Inventory_Management_System = "1.3.7"
+
+[build]
+icon = "./icon.png"
+readme = "./README.md"
+outdir = "./dist"
+
+[[build.copy]]
+source = "./src/TimsExtensions/bin/Release/TimsExtensions.dll"
+target = "TimsExtensions.dll"
+
+[[build.copy]]
+source = "./CHANGELOG.md"
+target = "CHANGELOG.md"
+
+[publish]
+repository = "https://thunderstore.io"
+communities = ["valheim"]
+
+[publish.categories]
+valheim = ["mods", "tweaks", "utility"]

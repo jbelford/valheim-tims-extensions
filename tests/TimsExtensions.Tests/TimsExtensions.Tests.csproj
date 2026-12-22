@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>JbMods.TimsExtensions.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <PackageReference Include="Mono.Cecil" Version="0.11.6" />
+  </ItemGroup>
+
+  <!-- Engine-independent plugin code only; anything touching Unity/Harmony is tested in game. -->
+  <ItemGroup>
+    <Compile Include="../../src/TimsExtensions/Logic/**/*.cs" LinkBase="Linked/Logic" />
+    <Compile Include="../../src/TimsExtensions/Patching/PatchTarget.cs" Link="Linked/Patching/PatchTarget.cs" />
+    <Compile Include="../../src/TimsExtensions/Patching/Targets.cs" Link="Linked/Patching/Targets.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="ValheimManaged" Value="$(ValheimManaged)" />
+    <AssemblyMetadata Include="TimsDir" Value="$(TimsDir)" />
+  </ItemGroup>
+</Project>
